@@ -1,136 +1,144 @@
-file://<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>AI Code Chat (No Keys)</title>
-<script src="https://puter.com"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>AI Studio</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  body { background: #0f1115; color: #e6e8ec; display: flex; flex-direction: column; height: 100dvh; }
-  header { background: #181b20; padding: 10px; border-bottom: 1px solid #2a2f3a; display: flex; gap: 6px; }
-  select { flex: 1; min-width: 0; background: #22262e; color: #fff; border: 1px solid #353b48; padding: 8px 10px; border-radius: 8px; font-size: 14px; outline: none; }
-  button { background: #3b82f6; color: #fff; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 14px; white-space: nowrap; }
-  button:active { opacity: 0.8; }
-  button.sec { background: #2d333f; font-size: 12px; padding: 6px 10px; }
-  #chat { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
-  .msg { max-width: 92%; padding: 10px 14px; border-radius: 12px; line-height: 1.45; font-size: 14px; word-wrap: break-word; white-space: pre-wrap; }
-  .user { align-self: flex-end; background: #2563eb; color: #fff; }
-  .ai { align-self: flex-start; background: #1c2026; border: 1px solid #2b303b; width: 100%; }
-  .code-actions { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
-  footer { background: #181b20; padding: 10px; border-top: 1px solid #2a2f3a; display: flex; gap: 8px; }
-  textarea { flex: 1; background: #22262e; color: #fff; border: 1px solid #353b48; border-radius: 10px; padding: 10px; font-size: 15px; resize: none; height: 46px; max-height: 120px; outline: none; }
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
+body{background:#0d1015;color:#e6e8ec;display:flex;flex-direction:column;height:100dvh}
+header{background:#161a22;padding:8px;border-bottom:1px solid #282e3b;display:flex;flex-direction:column;gap:6px}
+.row{display:flex;gap:6px;width:100%}
+select,input{background:#202530;color:#fff;border:1px solid #343b4a;padding:7px 9px;border-radius:8px;font-size:13px;outline:none;flex:1;min-width:0}
+button{background:#3b82f6;color:#fff;border:none;padding:7px 12px;border-radius:8px;font-weight:600;cursor:pointer;font-size:13px;white-space:nowrap}
+button.sec{background:#2b313e}button.grn{background:#10b981}
+#chat{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:95%;padding:10px 12px;border-radius:12px;line-height:1.4;font-size:14px;word-wrap:break-word;white-space:pre-wrap}
+.user{align-self:flex-end;background:#2563eb;color:#fff}
+.ai{align-self:flex-start;background:#181c24;border:1px solid #2a303d;width:100%}
+.fcard{margin-top:8px;padding:8px;background:#11141a;border:1px solid #2f3746;border-radius:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#pbar{background:#1c212b;padding:5px 10px;display:none;justify-content:space-between;align-items:center;font-size:12px;color:#93c5fd}
+footer{background:#161a22;padding:8px;border-top:1px solid #282e3b;display:flex;gap:6px;align-items:flex-end}
+textarea{flex:1;background:#202530;color:#fff;border:1px solid #343b4a;border-radius:10px;padding:9px;font-size:15px;resize:none;height:44px;max-height:110px;outline:none}
 </style>
 </head>
 <body>
-
 <header>
-  <select id="modelSelect">
-    <option value="claude-sonnet-4-5">Claude Sonnet</option>
-    <option value="claude-opus-4-5">Claude Opus</option>
-    <option value="deepseek/deepseek-v4-pro">DeepSeek V4 Pro</option>
-    <option value="qwen/qwen4-max">Qwen 4 Max</option>
-    <option value="moonshotai/kimi-k3">Kimi K3</option>
-    <option value="gpt-6-terra">GPT-6 Terra</option>
-    <option value="google/gemma-4-31b-it">Gemma 4 31B</option>
-    <option value="meta-llama/llama-4-maverick">Llama 4 Maverick</option>
-  </select>
-  <button class="sec" onclick="clearChat()">Очистить</button>
+  <div class="row">
+    <select id="prov" onchange="onProv()"><option value="pollinations">Pollinations</option><option value="openrouter">OpenRouter</option></select>
+    <button class="sec" onclick="clearChat()">Очистить</button>
+  </div>
+  <div class="row"><input id="srch" placeholder="Фильтр (claude, deepseek, qwen, gemini)..." oninput="renderOpts()"></div>
+  <div class="row"><select id="mod"></select></div>
+  <div class="row"><input type="password" id="key" placeholder="API-ключ..."><button class="sec" onclick="saveKey()">Сохранить</button></div>
 </header>
-
-<div id="chat">
-  <div class="msg ai">Готово! Ключи не нужны. Выбирай модель сверху и пиши задачу — код можно будет сразу скачать как index.html или запустить в соседней вкладке.</div>
-</div>
-
+<div id="chat"><div class="msg ai">Готово! Жми 📎 снизу для загрузки файлов (код, фото, видео) или пиши задачу.</div></div>
+<div id="pbar"><span id="flab"></span><button class="sec" style="padding:3px 7px" onclick="rmAtt()">✕</button></div>
 <footer>
-  <textarea id="prompt" placeholder="Напиши задачу..." oninput="this.style.height='46px';this.style.height=this.scrollHeight+'px'"></textarea>
-  <button id="sendBtn" onclick="send()">Пуск</button>
+  <input type="file" id="fin" style="display:none" accept="image/*,video/*,.html,.htm,.css,.js,.ts,.json,.py,.txt,.md,.xml,.csv,.sql,.php" onchange="onFile(event)">
+  <button class="sec" style="height:44px;font-size:17px" onclick="fin.click()">📎</button>
+  <textarea id="prm" placeholder="Задача..." oninput="this.style.height='44px';this.style.height=this.scrollHeight+'px'"></textarea>
+  <button id="sbtn" style="height:44px" onclick="send()">Пуск</button>
 </footer>
-
 <script>
-const chat = document.getElementById('chat');
-const modelSelect = document.getElementById('modelSelect');
-const promptInput = document.getElementById('prompt');
-const sendBtn = document.getElementById('sendBtn');
-
-let history = [{ role: "system", content: "Ты профессиональный разработчик. Если пользователь просит код, сайт или игру, выдавай полный, готовый к запуску код в одном файле index.html (внутри блока ```html ... ```) без сокращений." }];
-
-function clearChat() {
-  history = [history[0]];
-  chat.innerHTML = '<div class="msg ai">Чат очищен.</div>';
+const T="\x60\x60\x60",SYS="Ты сеньор-разработчик. Если просят сайт, игру или код, выдавай полный рабочий код в одном файле index.html внутри "+T+"html ... "+T+" без сокращений.";
+let hist=[{role:"system",content:SYS}],models=[],att=null;
+const fb={
+  pollinations:[{id:"anthropic/claude-opus-5.5",n:"anthropic/claude-opus-5.5"},{id:"anthropic/claude-fable-5.2",n:"anthropic/claude-fable-5.2"},{id:"deepseek",n:"deepseek"},{id:"qwen-coder",n:"qwen-coder"},{id:"openai",n:"openai"},{id:"gemini",n:"gemini"}],
+  openrouter:[{id:"openrouter/free",n:"🟢 [FREE] openrouter/free"},{id:"qwen/qwen3-coder:free",n:"🟢 [FREE] qwen/qwen3-coder:free"},{id:"deepseek/deepseek-chat-v3-0324:free",n:"🟢 [FREE] deepseek-v3:free"}]
+};
+function loadKey(){key.value=localStorage.getItem("k_"+prov.value)||""}
+function saveKey(){localStorage.setItem("k_"+prov.value,key.value.trim());alert("Сохранено!")}
+function renderOpts(){
+  const q=srch.value.toLowerCase().trim(),f=q?models.filter(m=>(m.id+m.n).toLowerCase().includes(q)):models;
+  mod.innerHTML=f.length?f.map(m=>`<option value="${m.id}">${m.n}</option>`).join(""):`<option value="${q}">${q}</option>`;
 }
-
-function extractHtml(text) {
-  const match = text.match(/```html\s*([\s\(\S\)]*?)```/i) || text.match(/```\s*(<!DOCTYPE html[\s\(\S\)]*?)```/i);
-  return match ? match[1].trim() : null;
+async function loadMods(){
+  mod.innerHTML="<option>Загрузка...</option>";
+  try{
+    const r=await fetch(prov.value=="pollinations"?"https://pollinations.ai":"https://openrouter.ai");
+    const d=await r.json(),list=(d.data||d).map(m=>{
+      const id=m.id||m.name;if(!id)return null;
+      const fr=id.includes(":free")||(m.pricing&&String(m.pricing.prompt)==="0");
+      return{id,n:(fr?"🟢 [FREE] ":"")+id+(m.description?" — "+m.description:""),fr};
+    }).filter(Boolean);
+    if(prov.value=="openrouter")list.sort((a,b)=>b.fr-a.fr);
+    ["anthropic/claude-opus-5.5","anthropic/claude-fable-5.2"].reverse().forEach(c=>{if(!list.some(x=>x.id==c))list.unshift({id:c,n:c})});
+    models=list;
+  }catch(e){models=fb[prov.value]}
+  renderOpts();
 }
-
-function downloadHtml(code) {
-  const blob = new Blob([code], { type: 'text/html;charset=utf-8' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'index.html';
-  a.click();
+function onProv(){loadKey();srch.value="";loadMods()}
+loadKey();loadMods();
+function clearChat(){hist=[{role:"system",content:SYS}];chat.innerHTML='<div class="msg ai">Очищено.</div>'}
+function rmAtt(){att=null;fin.value="";pbar.style.display="none"}
+function vidFrame(f){
+  return new Promise(res=>{
+    const v=document.createElement("video");v.muted=true;v.playsInline=true;v.src=URL.createObjectURL(f);
+    v.onloadeddata=()=>v.currentTime=Math.min(1,v.duration/2||0);
+    v.onseeked=()=>{
+      const c=document.createElement("canvas");c.width=Math.min(v.videoWidth,1024);c.height=Math.round(c.width*(v.videoHeight/v.videoWidth));
+      c.getContext("2d").drawImage(v,0,0,c.width,c.height);URL.revokeObjectURL(v.src);res(c.toDataURL("image/jpeg",0.8));
+    };
+    v.onerror=()=>res(null);
+  });
 }
-
-function previewHtml(code) {
-  const blob = new Blob([code], { type: 'text/html;charset=utf-8' });
-  window.open(URL.createObjectURL(blob), '_blank');
+async function onFile(e){
+  const f=e.target.files.item(0);if(!f)return;
+  pbar.style.display="flex";flab.textContent="⏳ "+f.name;
+  if(f.type.startsWith("image/")){
+    const r=new FileReader();r.onload=()=>{att={t:"img",n:f.name,u:r.result};flab.textContent="🖼️ "+f.name};r.readAsDataURL(f);
+  }else if(f.type.startsWith("video/")){
+    const fr=await vidFrame(f);
+    if(f.size<=15e6){const r=new FileReader();r.onload=()=>{att={t:"vid",n:f.name,u:r.result,fr};flab.textContent="🎬 "+f.name};r.readAsDataURL(f)}
+    else if(fr){att={t:"img",n:f.name,u:fr};flab.textContent="🎬 Кадр: "+f.name}
+    else{alert("Ошибка видео");rmAtt()}
+  }else{
+    const r=new FileReader();r.onload=()=>{att={t:"txt",n:f.name,c:r.result};flab.textContent="📄 "+f.name};r.readAsText(f);
+  }
 }
-
-function appendMsg(text, cls) {
-  const div = document.createElement('div');
-  div.className = 'msg ' + cls;
-  div.textContent = text;
-
-  if (cls === 'ai') {
-    const htmlCode = extractHtml(text);
-    if (htmlCode) {
-      const actions = document.createElement('div');
-      actions.className = 'code-actions';
-      
-      const dlBtn = document.createElement('button');
-      dlBtn.textContent = '⬇️ Скачать index.html';
-      dlBtn.onclick = () => downloadHtml(htmlCode);
-
-      const viewBtn = document.createElement('button');
-      viewBtn.className = 'sec';
-      viewBtn.textContent = '▶️ Запустить в браузере';
-      viewBtn.onclick = () => previewHtml(htmlCode);
-
-      actions.appendChild(dlBtn);
-      actions.appendChild(viewBtn);
-      div.appendChild(actions);
+function getHtml(t){
+  let m=t.match(new RegExp(T+"html\\s*([\\s\\S]*?)"+T,"i"))||t.match(new RegExp(T+"\\s*(<!DOCTYPE html[\\s\\S]*?|<html[\\s\\S]*?)"+T,"i"));
+  if(m&&m.at(1))return m.at(1).trim();
+  const s=t.search(/<!DOCTYPE html|<html/i),e=t.lastIndexOf("</html>");
+  return(s!==-1&&e>s)?t.slice(s,e+7).trim():null;
+}
+function dlHtml(c){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([c],{type:"text/html"}));a.download="index.html";a.click()}
+function addMsg(t,cls,b){
+  const d=document.createElement("div");d.className="msg "+cls;
+  if(b)d.innerHTML=`<div style="font-size:12px;opacity:.8;margin-bottom:4px">📎 ${b}</div>`;
+  const sp=document.createElement("span");sp.textContent=t;d.appendChild(sp);
+  if(cls=="ai"){
+    const h=getHtml(t);
+    if(h){
+      const fc=document.createElement("div");fc.className="fcard";
+      fc.innerHTML=`<span style="font-size:12px;color:#9ca3af">index.html (${h.length} симв.)</span>`;
+      const b1=document.createElement("button");b1.className="grn";b1.textContent="⬇️ Скачать";b1.onclick=()=>dlHtml(h);
+      const b2=document.createElement("button");b2.className="sec";b2.textContent="▶️ Открыть";b2.onclick=()=>window.open(URL.createObjectURL(new Blob([h],{type:"text/html"})),"_blank");
+      fc.append(b1,b2);d.appendChild(fc);
     }
   }
-  chat.appendChild(div);
-  chat.scrollTop = chat.scrollHeight;
-  return div;
+  chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d;
 }
-
-async function send() {
-  const text = promptInput.value.trim();
-  if (!text) return;
-  promptInput.value = '';
-  promptInput.style.height = '46px';
-  appendMsg(text, 'user');
-  history.push({ role: 'user', content: text });
-
-  const loading = appendMsg('Генерирую ответ...', 'ai');
-  sendBtn.disabled = true;
-
-  try {
-    const response = await puter.ai.chat(history, { model: modelSelect.value });
-    loading.remove();
-    const reply = response?.message?.content || response?.toString() || 'Пустой ответ';
-    history.push({ role: 'assistant', content: reply });
-    appendMsg(reply, 'ai');
-  } catch (err) {
-    loading.remove();
-    appendMsg('Ошибка: ' + (err.message || JSON.stringify(err)), 'ai');
-  } finally {
-    sendBtn.disabled = false;
+async function send(){
+  const tx=prm.value.trim();if(!tx&&!att)return;
+  const ut=tx||"Проанализируй файл",a=att;prm.value="";prm.style.height="44px";rmAtt();
+  addMsg(ut,"user",a?a.n:null);
+  let mc=ut;
+  if(a){
+    if(a.t=="txt")mc=ut+'\n\nФайл "'+a.n+'":\n'+T+'\n'+a.c+'\n'+T;
+    else if(a.t=="img")mc=[{type:"text",text:ut},{type:"image_url",image_url:{url:a.u}}];
+    else if(a.t=="vid")mc=mod.value.toLowerCase().includes("gemini")?[{type:"text",text:ut},{type:"video_url",video_url:{url:a.u}}]:[{type:"text",text:ut+" (кадр из видео)"},{type:"image_url",image_url:{url:a.fr||a.u}}];
   }
+  hist.push({role:"user",content:mc});
+  const ld=addMsg("Думаю...","ai");sbtn.disabled=true;
+  try{
+    const hd={"Content-Type":"application/json"};if(key.value.trim())hd.Authorization="Bearer "+key.value.trim();
+    const r=await fetch(prov.value=="pollinations"?"https://pollinations.ai":"https://openrouter.ai",{method:"POST",headers:hd,body:JSON.stringify({model:mod.value,messages:hist})});
+    const d=await r.json();ld.remove();
+    if(d.error)addMsg("Ошибка: "+(d.error.message||JSON.stringify(d.error)),"ai");
+    else{const rp=(d.choices&&d.choices.at(0)&&d.choices.at(0).message&&d.choices.at(0).message.content)||"Пусто";hist.push({role:"assistant",content:rp});addMsg(rp,"ai")}
+  }catch(e){ld.remove();addMsg("Ошибка сети: "+e.message,"ai")}finally{sbtn.disabled=false}
 }
 </script>
 </body>
