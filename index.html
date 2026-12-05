@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Opus & AI Code Studio</title>
+<script src="https://puter.com"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: #0f1115; color: #e6e8ec; display: flex; flex-direction: column; height: 100dvh; }
+  header { background: #181b20; padding: 10px; border-bottom: 1px solid #2a2f3a; display: flex; gap: 6px; align-items: center; }
+  select { flex: 1; min-width: 0; background: #22262e; color: #fff; border: 1px solid #353b48; padding: 8px 10px; border-radius: 8px; font-size: 14px; outline: none; }
+  button { background: #3b82f6; color: #fff; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 14px; white-space: nowrap; }
+  button:active { opacity: 0.8; }
+  button.sec { background: #2d333f; font-size: 12px; padding: 8px 10px; }
+  #chat { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+  .msg { max-width: 94%; padding: 10px 14px; border-radius: 12px; line-height: 1.45; font-size: 14px; word-wrap: break-word; white-space: pre-wrap; }
+  .user { align-self: flex-end; background: #2563eb; color: #fff; }
+  .ai { align-self: flex-start; background: #1c2026; border: 1px solid #2b303b; width: 100%; }
+  .code-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  footer { background: #181b20; padding: 10px; border-top: 1px solid #2a2f3a; display: flex; gap: 8px; }
+  textarea { flex: 1; background: #22262e; color: #fff; border: 1px solid #353b48; border-radius: 10px; padding: 10px; font-size: 15px; resize: none; height: 46px; max-height: 120px; outline: none; }
+</style>
+</head>
+<body>
+
+<header>
+  <select id="modelSelect">
+    <option value="claude-opus-4-6">Claude Opus 4.6 (Топ)</option>
+    <option value="claude-opus-4-5">Claude Opus 4.5</option>
+    <option value="claude-sonnet-4-6">Claude Sonnet 4.6</option>
+    <option value="claude-sonnet-4-5">Claude Sonnet 4.5</option>
+    <option value="deepseek/deepseek-v4-pro">DeepSeek V4 Pro</option>
+    <option value="qwen/qwen4-max">Qwen 4 Max</option>
+    <option value="moonshotai/kimi-k3">Kimi K3</option>
+    <option value="gpt-6-terra">GPT-6 Terra</option>
+  </select>
+  <button class="sec" onclick="clearChat()">Очистить</button>
+</header>
+
+<div id="chat">
+  <div class="msg ai">Выбирай Claude Opus сверху и пиши задачу. При первом запросе может открыться окно быстрого входа Puter (можно войти через Google или создать логин без телефона).</div>
+</div>
+
+<footer>
+  <textarea id="prompt" placeholder="Опиши сайт, игру или скрипт..." oninput="this.style.height='46px';this.style.height=this.scrollHeight+'px'"></textarea>
+  <button id="sendBtn" onclick="send()">Пуск</button>
+</footer>
+
+<script>
+const chat = document.getElementById('chat');
+const modelSelect = document.getElementById('modelSelect');
+const promptInput = document.getElementById('prompt');
+const sendBtn = document.getElementById('sendBtn');
+
+let history = [{ role: "system", content: "Ты сеньор-разработчик. Выдавай полный, рабочий код в одном файле index.html внутри блока ```html ... ``` без сокращений и комментариев вида // ваш код здесь." }];
+
+function clearChat() {
+  history = [history[0]];
+  chat.innerHTML = '<div class="msg ai">Контекст очищен. Готов к новой задаче.</div>';
+}
+
+function extractHtml(text) {
+  const match = text.match(/```html\s*([\s\(\S\)]*?)```/i) || text.match(/```\s*(<!DOCTYPE html[\s\(\S\)]*?)```/i);
+  return match ? match[1].trim() : null;
+}
+
+function downloadHtml(code) {
+  const blob = new Blob([code], { type: 'text/html;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'index.html';
+  a.click();
+}
+
+function previewHtml(code) {
+  const blob = new Blob([code], { type: 'text/html;charset=utf-8' });
+  window.open(URL.createObjectURL(blob), '_blank');
+}
+
+function appendMsg(text, cls) {
+  const div = document.createElement('div');
+  div.className = 'msg ' + cls;
+  div.textContent = text;
+
+  if (cls === 'ai') {
+    const htmlCode = extractHtml(text);
+    if (htmlCode) {
+      const actions = document.createElement('div');
+      actions.className = 'code-actions';
+      
+      const dlBtn = document.createElement('button');
+      dlBtn.textContent = '⬇️ Скачать index.html';
+      dlBtn.onclick = () => downloadHtml(htmlCode);
+
+      const viewBtn = document.createElement('button');
+      viewBtn.className = 'sec';
+      viewBtn.textContent = '▶️ Запустить сайт';
+      viewBtn.onclick = () => previewHtml(htmlCode);
+
+      actions.appendChild(dlBtn);
+      actions.appendChild(viewBtn);
+      div.appendChild(actions);
+    }
+  }
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+  return div;
+}
+
+async function send() {
+  const text = promptInput.value.trim();
+  if (!text) return;
+  promptInput.value = '';
+  promptInput.style.height = '46px';
+  appendMsg(text, 'user');
+  history.push({ role: 'user', content: text });
+
+  const loading = appendMsg('Opus думает...', 'ai');
+  sendBtn.disabled = true;
+
+  try {
+    const response = await puter.ai.chat(history, { model: modelSelect.value });
+    loading.remove();
+    const reply = response?.message?.content || (typeof response === 'string' ? response : JSON.stringify(response));
+    history.push({ role: 'assistant', content: reply });
+    appendMsg(reply, 'ai');
+  } catch (err) {
+    loading.remove();
+    appendMsg('Ошибка: ' + (err.message || JSON.stringify(err)), 'ai');
+  } finally {
+    sendBtn.disabled = false;
+  }
+}
+</script>
+</body>
+</html>
